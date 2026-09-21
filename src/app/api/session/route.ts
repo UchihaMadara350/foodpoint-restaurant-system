@@ -4,12 +4,13 @@ import {
   getCustomerSession,
   clearCustomerSessionCookie,
 } from "@/lib/customer-session";
+import { sessionSignature } from "@/lib/session-sync";
 import { ACTIVE_SESSION_STATUSES } from "@/lib/types";
 
 // Current customer session: table, orders, live totals.
 export const GET = handle(async () => {
   const session = await getCustomerSession();
-  if (!session) return ok({ session: null });
+  if (!session) return ok({ session: null, signature: null });
 
   const orders = await db.order.findMany({
     where: { tableSessionId: session.id },
@@ -26,7 +27,10 @@ export const GET = handle(async () => {
     where: { tableSessionId: session.id },
   });
 
+  const signature = await sessionSignature(session.id);
+
   return ok({
+    signature,
     session: {
       id: session.id,
       tableNumber: session.table.number,

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
@@ -76,24 +76,20 @@ export default function BillPage() {
     }
   }, []);
 
+  // The bill preview follows the session: useSession only produces a new
+  // session object when something actually changed (change-gated polling),
+  // so the preview refetches exactly then — never on a timer, never with a
+  // loading flash. First load shows the skeleton; later refreshes are silent.
+  const billLoaded = useRef(false);
   useEffect(() => {
-    if (!sessionLoading && session) void loadBill(false);
-    if (!sessionLoading && !session) setLoading(false);
-  }, [sessionLoading, session, loadBill]);
-
-  // Live bill updates: e.g. an order cancelled by the restaurant updates the
-  // totals without a manual refresh.
-  useEffect(() => {
-    if (sessionLoading || !session) return;
-    const tick = () => {
-      if (!document.hidden) void loadBill(true);
-    };
-    const id = setInterval(tick, 10000);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", tick);
-    };
+    if (sessionLoading) return;
+    if (!session) {
+      setLoading(false);
+      return;
+    }
+    const silent = billLoaded.current;
+    billLoaded.current = true;
+    void loadBill(silent);
   }, [sessionLoading, session, loadBill]);
 
   const generateBill = async () => {

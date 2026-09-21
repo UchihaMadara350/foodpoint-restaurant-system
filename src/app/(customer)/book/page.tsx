@@ -26,7 +26,7 @@ function slotLabel(s: string): string {
 }
 
 interface Reservation {
-  id: string;
+  code: string;
   date: string;
   timeSlot: string;
   guests: number;
@@ -34,14 +34,13 @@ interface Reservation {
 }
 
 export default function BookPage() {
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
+  const today = new Date();
   const maxDate = new Date();
   maxDate.setDate(maxDate.getDate() + 30);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [date, setDate] = useState(toISODate(tomorrow));
+  const [date, setDate] = useState(toISODate(today));
   const [timeSlot, setTimeSlot] = useState("19:00");
   const [guests, setGuests] = useState("2");
   const [specialRequest, setSpecialRequest] = useState("");
@@ -114,9 +113,7 @@ export default function BookPage() {
           </div>
           <div className="flex justify-between py-1">
             <dt className="text-muted">Reference</dt>
-            <dd className="font-mono text-xs font-semibold">
-              {done.id.slice(0, 8).toUpperCase()}
-            </dd>
+            <dd className="font-mono text-xs font-semibold">{done.code}</dd>
           </div>
         </dl>
         <p className="mx-auto mt-3 max-w-xs text-xs text-muted">
@@ -170,7 +167,7 @@ export default function BookPage() {
                 id="bk-date"
                 type="date"
                 value={date}
-                min={toISODate(tomorrow)}
+                min={toISODate(today)}
                 max={toISODate(maxDate)}
                 onChange={(e) => setDate(e.target.value)}
               />

@@ -1,5 +1,6 @@
 "use client";
 import { ReactNode, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 
 export function Modal({
@@ -27,35 +28,44 @@ export function Modal({
   }, [open, onClose]);
 
   if (!open) return null;
-  return (
+  // Rendered in a portal on document.body so `fixed` is always
+  // viewport-relative. (An animated/transformed ancestor would otherwise
+  // hijack fixed positioning and push the dialog off-screen.)
+  // Centering uses flex + m-auto inside a scrolling container: the dialog
+  // sits in the middle of the screen when it fits, and top-aligns with
+  // scrolling when it's taller than the viewport — never cut off.
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/45"
       onClick={onClose}
       role="presentation"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(e) => e.stopPropagation()}
-        className={cn(
-          "max-h-[90vh] w-full animate-modal-in overflow-y-auto rounded-[14px] bg-card p-6 shadow-[var(--shadow-pop)]",
-          wide ? "max-w-2xl" : "max-w-md",
-        )}
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold tracking-tight">{title}</h2>
-          <button
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="grid size-9 place-items-center rounded-full text-muted hover:bg-black/5 hover:text-ink"
-          >
-            ✕
-          </button>
+      <div className="flex min-h-full justify-center p-4 sm:p-6">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          onClick={(e) => e.stopPropagation()}
+          className={cn(
+            "m-auto w-full animate-modal-in rounded-[14px] bg-card p-6 shadow-[var(--shadow-pop)]",
+            wide ? "max-w-2xl" : "max-w-md",
+          )}
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-bold tracking-tight">{title}</h2>
+            <button
+              onClick={onClose}
+              aria-label="Close dialog"
+              className="grid size-9 place-items-center rounded-full text-muted hover:bg-black/5 hover:text-ink"
+            >
+              ✕
+            </button>
+          </div>
+          {children}
         </div>
-        {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

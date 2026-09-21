@@ -87,7 +87,7 @@ export default function CartPage() {
   const { mode } = useCustomerMode();
   const { lines, clear, count } = useCart();
   const { items, loading: menuLoading } = useMenu();
-  const { session, loading: sessionLoading } = useSession();
+  const { session, loading: sessionLoading } = useSession({ pollIntervalMs: 10000 });
 
   // Seated with an active table session: a takeaway order folds into the
   // table's single bill (paid at the end) instead of a separate checkout.

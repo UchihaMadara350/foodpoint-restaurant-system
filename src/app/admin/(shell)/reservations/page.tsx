@@ -48,8 +48,11 @@ export default function ReservationsPage() {
   const { data, loading, error, reload } = useAdminQuery<{ reservations: Reservation[] }>(
     () => get(`/api/admin/reservations?filter=${filter}`),
     [filter],
+    { pollIntervalMs: 10000 },
   );
-  const tables = useAdminQuery<{ tables: TableLite[] }>(() => get("/api/admin/tables"));
+  const tables = useAdminQuery<{ tables: TableLite[] }>(() => get("/api/admin/tables"), [], {
+    pollIntervalMs: 10000,
+  });
 
   async function setStatus(r: Reservation, status: string) {
     setBusy(true);

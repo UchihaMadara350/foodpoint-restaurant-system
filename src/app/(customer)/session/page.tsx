@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
@@ -15,21 +15,30 @@ import type { BillPreview } from "@/components/customer/types";
 
 export default function SessionPage() {
   const router = useRouter();
-  const { session, loading, error, reload } = useSession();
+  const { session, loading, error, reload } = useSession({ pollIntervalMs: 10000 });
   const { setMode } = useCustomerMode();
   const [preview, setPreview] = useState<BillPreview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
   const [scanInfo, setScanInfo] = useState(false);
+  // Session polls refresh the `session` object identity each tick; refetch
+  // the bill preview along with it, silently after the first load.
+  const previewLoaded = useRef(false);
 
   useEffect(() => {
     if (!session || session.orders.length === 0) return;
-    setPreviewLoading(true);
+    const silent = previewLoaded.current;
+    if (!silent) setPreviewLoading(true);
     get<{ bill: BillPreview | null }>("/api/session/bill")
       .then((d) => setPreview(d.bill))
-      .catch(() => setPreview(null))
-      .finally(() => setPreviewLoading(false));
+      .catch(() => {
+        if (!silent) setPreview(null);
+      })
+      .finally(() => {
+        previewLoaded.current = true;
+        if (!silent) setPreviewLoading(false);
+      });
   }, [session]);
 
   const requestBill = async () => {

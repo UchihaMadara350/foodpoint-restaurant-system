@@ -103,6 +103,8 @@ export default function TablesPage() {
 
   const { data, loading, error, reload } = useAdminQuery<{ tables: DiningTable[] }>(() =>
     get("/api/admin/tables"),
+    [],
+    { pollIntervalMs: 10000 },
   );
 
   async function clearSession() {

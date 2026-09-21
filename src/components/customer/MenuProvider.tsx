@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, ReactNode } from "react";
 import { api } from "@/lib/api";
 
 export interface MenuCategory {
@@ -53,10 +53,14 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  // Background refreshes (menu edits from the admin panel) stay silent —
+  // no loading flash and the last good menu is kept on failure.
+  const firstLoad = useRef(true);
 
   useEffect(() => {
     let alive = true;
-    setLoading(true);
+    const silent = !firstLoad.current;
+    if (!silent) setLoading(true);
     api<{ items: MenuItem[]; categories: MenuCategory[] }>("/api/menu")
       .then((d) => {
         if (!alive) return;
@@ -64,12 +68,31 @@ export function MenuProvider({ children }: { children: ReactNode }) {
         setCategories(d.categories);
         setError(null);
       })
-      .catch((e) => alive && setError(e.message))
-      .finally(() => alive && setLoading(false));
+      .catch((e) => {
+        if (alive && !silent) setError(e.message);
+      })
+      .finally(() => {
+        if (!alive) return;
+        firstLoad.current = false;
+        if (!silent) setLoading(false);
+      });
     return () => {
       alive = false;
     };
   }, [tick]);
+
+  // Pick up admin menu changes (availability, prices) while browsing.
+  useEffect(() => {
+    const bump = () => {
+      if (!document.hidden) setTick((t) => t + 1);
+    };
+    const id = setInterval(bump, 30000);
+    document.addEventListener("visibilitychange", bump);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", bump);
+    };
+  }, []);
 
   const value = useMemo(
     () => ({

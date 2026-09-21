@@ -91,10 +91,12 @@ function RevenueBars({ days }: { days: { date: string; revenuePaise: number }[] 
 export default function DashboardPage() {
   const { data, loading, error, reload } = useAdminQuery<DashboardData>(() =>
     get<DashboardData>("/api/admin/dashboard"),
+    [],
+    { pollIntervalMs: 10000 },
   );
   const cash = useAdminQuery<{
     summary: { pendingCashPaise: number; pendingCashCount: number };
-  }>(() => get("/api/admin/payments?take=1"));
+  }>(() => get("/api/admin/payments?take=1"), [], { pollIntervalMs: 10000 });
 
   if (loading) return <LoadingState label="Loading dashboard…" />;
   if (error || !data)

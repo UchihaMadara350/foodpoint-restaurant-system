@@ -50,7 +50,7 @@ export default function PaymentsPage() {
       pendingCashPaise: number;
       pendingCashCount: number;
     };
-  }>(() => get(`/api/admin/payments?${filter !== "all" ? `status=${filter}` : ""}`), [filter]);
+  }>(() => get(`/api/admin/payments?${filter !== "all" ? `status=${filter}` : ""}`), [filter], { pollIntervalMs: 10000 });
 
   async function confirmCash() {
     if (!confirmTarget) return;

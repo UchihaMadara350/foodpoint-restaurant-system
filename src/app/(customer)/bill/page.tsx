@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
@@ -44,7 +44,7 @@ function Totals({ bill }: { bill: BillPreview }) {
 
 export default function BillPage() {
   const router = useRouter();
-  const { session, loading: sessionLoading, error: sessionError, reload } = useSession();
+  const { session, loading: sessionLoading, error: sessionError, reload } = useSession({ pollIntervalMs: 10000 });
   const [bill, setBill] = useState<BillPreview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,23 +57,44 @@ export default function BillPage() {
   const [paying, setPaying] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const load = async () => {
-    setLoading(true);
-    setError(null);
+  const loadBill = useCallback(async (silent: boolean) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const d = await get<{ bill: BillPreview | null }>("/api/session/bill");
       setBill(d.bill);
+      if (!silent) setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load your bill.");
+      // Silent polls keep the last good bill instead of flashing errors.
+      if (!silent) {
+        setError(e instanceof Error ? e.message : "Could not load your bill.");
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (!sessionLoading && session) void load();
+    if (!sessionLoading && session) void loadBill(false);
     if (!sessionLoading && !session) setLoading(false);
-  }, [sessionLoading, session]);
+  }, [sessionLoading, session, loadBill]);
+
+  // Live bill updates: e.g. an order cancelled by the restaurant updates the
+  // totals without a manual refresh.
+  useEffect(() => {
+    if (sessionLoading || !session) return;
+    const tick = () => {
+      if (!document.hidden) void loadBill(true);
+    };
+    const id = setInterval(tick, 10000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [sessionLoading, session, loadBill]);
 
   const generateBill = async () => {
     setActionError(null);
@@ -204,7 +225,7 @@ export default function BillPage() {
       />
     );
   }
-  if (error) return <ErrorState hint={error} onRetry={load} />;
+  if (error) return <ErrorState hint={error} onRetry={() => loadBill(false)} />;
   if (!bill) {
     return (
       <EmptyState

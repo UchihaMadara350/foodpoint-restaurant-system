@@ -37,7 +37,7 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
       {icon ?? (
-        <span className="mb-1 grid size-14 place-items-center rounded-full bg-primary-soft text-2xl">
+        <span className="mb-1 grid size-14 place-items-center rounded-[14px] bg-primary-soft text-2xl">
           🍽️
         </span>
       )}
@@ -62,7 +62,7 @@ export function ErrorState({
       title={title}
       hint={hint ?? "Please try again. If it keeps happening, let the staff know."}
       icon={
-        <span className="mb-1 grid size-14 place-items-center rounded-full bg-danger-soft text-2xl">
+        <span className="mb-1 grid size-14 place-items-center rounded-[14px] bg-danger-soft text-2xl">
           ⚠️
         </span>
       }
@@ -70,7 +70,7 @@ export function ErrorState({
         onRetry ? (
           <button
             onClick={onRetry}
-            className="rounded-full border border-line bg-white px-5 py-2 text-sm font-semibold hover:border-primary"
+            className="rounded-[10px] border border-line bg-card px-5 py-2 text-sm font-semibold hover:border-primary"
           >
             Try again
           </button>

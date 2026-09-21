@@ -177,7 +177,7 @@ function ConfirmationInner() {
           once they confirm your payment.
         </p>
         {ref && (
-          <p className="mx-auto mt-4 max-w-xs rounded-xl bg-cream px-4 py-3 font-mono text-sm font-bold">
+          <p className="mx-auto mt-4 max-w-xs rounded-[10px] bg-cream px-4 py-3 font-mono text-sm font-bold">
             {ref}
           </p>
         )}

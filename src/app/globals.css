@@ -1,30 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  /* ── FoodPoint design tokens (from admin dashboard reference) ── */
-  --color-primary: #f59a2f;
-  --color-primary-deep: #dd8216;
-  --color-primary-soft: #fdf1de;
-  --color-ink: #202020;
-  --color-muted: #777777;
-  --color-cream: #f7f5f1;
-  --color-card: #ffffff;
-  --color-line: #e9e5de;
-  --color-success: #35b86b;
-  --color-success-soft: #e5f6ec;
-  --color-warning: #f5b942;
-  --color-warning-soft: #fdf3dd;
-  --color-danger: #e85d5d;
-  --color-danger-soft: #fdecec;
-  --color-info: #4a90d9;
-  --color-info-soft: #e8f1fb;
+  /* ── FoodPoint design tokens (visual language from QR Café mockup) ── */
+  --color-primary: #b9583a; /* terracotta accent */
+  --color-primary-deep: #8d3e28;
+  --color-primary-soft: #f5dfd6;
+  --color-coffee: #483328; /* deep coffee brown — dark surfaces */
+  --color-coffee-ink: #f7eee8; /* text on coffee surfaces */
+  --color-mark: #f3d8c7; /* brand mark chip */
+  --color-mark-ink: #633223;
+  --color-ink: #25221f;
+  --color-muted: #706a63;
+  --color-cream: #f5f1eb; /* page background */
+  --color-card: #fffdf9; /* raised surfaces */
+  --color-line: #ded7ce;
+  --color-success: #2e7852;
+  --color-success-soft: #def0e6;
+  --color-warning: #9b6721;
+  --color-warning-soft: #f5e8cb;
+  --color-danger: #a9433f;
+  --color-danger-soft: #f5dfde;
+  --color-info: #456b8a;
+  --color-info-soft: #e0ebf3;
 
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-display: "Newsreader", ui-serif, Georgia, serif;
 
-  --shadow-card: 0 1px 2px rgb(32 32 32 / 0.04), 0 8px 24px -12px rgb(32 32 32 / 0.08);
-  --shadow-pop: 0 12px 40px -12px rgb(32 32 32 / 0.25);
+  --shadow-card: 0 5px 16px rgb(74 49 35 / 0.07);
+  --shadow-pop: 0 14px 40px rgb(74 49 35 / 0.16);
 
   --animate-fade-up: fade-up 0.35s ease both;
   --animate-toast-in: toast-in 0.25s ease both;
@@ -62,6 +66,34 @@
   }
 }
 
+/* ── Dark mode (mockup's prefers-color-scheme block) ─────────────────── */
+:root {
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #dc7656;
+    --color-primary-deep: #ee9577;
+    --color-primary-soft: #44291f;
+    --color-ink: #f4eee7;
+    --color-muted: #b8afa6;
+    --color-cream: #181614;
+    --color-card: #211e1b;
+    --color-line: #3a342e;
+    --color-success: #72c49a;
+    --color-success-soft: #173b2a;
+    --color-warning: #e5b662;
+    --color-warning-soft: #3e321d;
+    --color-danger: #e3837e;
+    --color-danger-soft: #402321;
+    --color-info: #8db7d8;
+    --color-info-soft: #203344;
+    --shadow-card: 0 5px 18px rgb(0 0 0 / 0.2);
+    --shadow-pop: 0 14px 40px rgb(0 0 0 / 0.25);
+  }
+}
+
 html {
   -webkit-tap-highlight-color: transparent;
 }
@@ -71,6 +103,11 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-primary-soft);
+  color: var(--color-ink);
 }
 
 /* Accessible, always-visible focus */
@@ -92,6 +129,14 @@ body {
 *::-webkit-scrollbar-thumb {
   background: #d8d2c7;
   border-radius: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  * {
+    scrollbar-color: #3a342e transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: #3a342e;
+  }
 }
 
 /* Number inputs: hide spinners, we use steppers */

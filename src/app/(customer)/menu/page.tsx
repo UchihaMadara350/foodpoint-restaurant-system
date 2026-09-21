@@ -55,7 +55,7 @@ function ItemCard({ item }: { item: MenuItem }) {
         <FoodImage
           src={item.imageUrl}
           alt={item.name}
-          className="size-24 rounded-xl"
+          className="size-24 rounded-[10px]"
         />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -75,7 +75,7 @@ function ItemCard({ item }: { item: MenuItem }) {
           {item.tags.includes("spicy") && <Badge tone="danger">Spicy</Badge>}
         </div>
         <div className="mt-auto flex items-center justify-between pt-2">
-          <span className="text-[15px] font-bold">
+          <span className="font-display text-lg font-bold text-primary-deep">
             {formatINR(item.pricePaise)}
           </span>
           {item.addOns.length > 0 ? (
@@ -171,7 +171,7 @@ function MenuInner() {
             className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-all ${
               cat === c.slug
                 ? "border-primary bg-primary text-white"
-                : "border-line bg-white text-muted hover:border-primary/50"
+                : "border-line bg-card text-muted hover:border-primary/50"
             }`}
           >
             {c.name}

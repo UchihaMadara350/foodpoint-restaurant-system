@@ -45,7 +45,7 @@ export function QuantityStepper({
   small?: boolean;
 }) {
   const btn = cn(
-    "grid place-items-center rounded-full border border-line bg-white font-bold text-ink transition-all hover:border-primary active:scale-95 disabled:opacity-40",
+    "grid place-items-center rounded-full border border-line bg-card font-bold text-ink transition-all hover:border-primary hover:text-primary active:scale-95 disabled:opacity-40",
     small ? "size-8 text-base" : "size-10 text-lg",
   );
   return (
@@ -100,7 +100,7 @@ export function SearchInput({
         placeholder={placeholder}
         role="searchbox"
         aria-label={placeholder}
-        className="h-11 w-full rounded-full border border-line bg-white pl-11 pr-4 text-[15px] placeholder:text-muted/70 focus:border-primary"
+        className="h-12 w-full rounded-[13px] border border-line bg-card pl-11 pr-4 text-[15px] placeholder:text-muted/70 transition-all focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-soft)]"
       />
     </div>
   );
@@ -128,10 +128,10 @@ export function SegmentedControl<T extends string>({
             aria-selected={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-all",
+              "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-all",
               active
-                ? "border-primary bg-primary text-white shadow-sm"
-                : "border-line bg-white text-muted hover:border-primary/50 hover:text-ink",
+                ? "border-primary bg-primary-soft text-primary-deep shadow-sm"
+                : "border-line bg-card text-muted hover:border-primary/50 hover:text-ink",
             )}
           >
             {o.label}
@@ -139,7 +139,7 @@ export function SegmentedControl<T extends string>({
               <span
                 className={cn(
                   "grid min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold",
-                  active ? "bg-white/25 text-white" : "bg-primary-soft text-primary-deep",
+                  active ? "bg-primary/20 text-primary-deep" : "bg-primary-soft text-primary-deep",
                 )}
               >
                 {o.count}

@@ -167,16 +167,16 @@ export default function OrdersPage() {
               <span className="ml-auto text-sm text-muted">{formatDateTime(selected.createdAt)}</span>
             </div>
             <dl className="mb-4 grid grid-cols-2 gap-2 text-sm">
-              <div className="rounded-xl bg-cream px-3 py-2">
+              <div className="rounded-[10px] bg-cream px-3 py-2">
                 <dt className="text-xs text-muted">Table / Type</dt>
                 <dd className="font-semibold">{selected.tableNumber ? `Table #${selected.tableNumber}` : "Takeaway"}</dd>
               </div>
-              <div className="rounded-xl bg-cream px-3 py-2">
+              <div className="rounded-[10px] bg-cream px-3 py-2">
                 <dt className="text-xs text-muted">Customer</dt>
                 <dd className="font-semibold">{selected.customerName || "—"} {selected.customerPhone && <span className="font-normal text-muted">· {selected.customerPhone}</span>}</dd>
               </div>
             </dl>
-            <ul className="divide-y divide-line/60 rounded-2xl border border-line">
+            <ul className="divide-y divide-line/60 rounded-[14px] border border-line">
               {selected.items.map((it, i) => (
                 <li key={i} className="flex items-start justify-between gap-3 px-4 py-3">
                   <div>

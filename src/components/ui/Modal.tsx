@@ -39,7 +39,7 @@ export function Modal({
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "max-h-[90vh] w-full animate-modal-in overflow-y-auto rounded-2xl bg-white p-6 shadow-[var(--shadow-pop)]",
+          "max-h-[90vh] w-full animate-modal-in overflow-y-auto rounded-[14px] bg-card p-6 shadow-[var(--shadow-pop)]",
           wide ? "max-w-2xl" : "max-w-md",
         )}
       >
@@ -84,7 +84,7 @@ export function ConfirmDialog({
       <div className="mt-6 flex justify-end gap-3">
         <button
           onClick={onClose}
-          className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold hover:border-ink/30"
+          className="rounded-[10px] border border-line px-5 py-2.5 text-sm font-semibold hover:border-ink/30"
         >
           Cancel
         </button>
@@ -92,7 +92,7 @@ export function ConfirmDialog({
           onClick={onConfirm}
           disabled={loading}
           className={cn(
-            "rounded-full px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60",
+            "rounded-[10px] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60",
             danger ? "bg-danger hover:brightness-95" : "bg-primary hover:bg-primary-deep",
           )}
         >

@@ -74,7 +74,7 @@ export default function HomePage() {
       {session && (
         <Link
           href="/session"
-          className="flex items-center justify-between gap-3 rounded-2xl bg-ink px-5 py-4 text-white shadow-[var(--shadow-card)]"
+          className="flex items-center justify-between gap-3 rounded-[14px] bg-coffee px-5 py-4 text-white shadow-[var(--shadow-card)]"
         >
           <span>
             <span className="block text-sm font-semibold text-white/70">
@@ -88,20 +88,30 @@ export default function HomePage() {
         </Link>
       )}
 
-      <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-primary-deep text-white shadow-[var(--shadow-card)]">
+      <section className="overflow-hidden rounded-[22px] bg-coffee text-white shadow-[var(--shadow-card)]">
         <div className="px-6 py-10">
-          <p className="text-sm font-semibold uppercase tracking-widest text-white/80">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">
             FoodPoint
           </p>
-          <h1 className="mt-2 font-display text-4xl font-bold leading-tight tracking-tight">
+          <h1 className="mt-2 font-display text-4xl font-semibold leading-tight tracking-tight">
             Good food,
             <br />
             served fast.
           </h1>
-          <p className="mt-3 max-w-sm text-[15px] text-white/85">
+          <p className="mt-3 max-w-sm text-[15px] text-white/80">
             Order from your table, book ahead, or grab takeaway — all in one
             place.
           </p>
+          <div className="mt-5 flex flex-wrap gap-2" aria-label="Ways to order">
+            {["Dine-in", "Takeaway", "Reservations"].map((t) => (
+              <span
+                key={t}
+                className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-bold"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button
               variant="secondary"
@@ -127,7 +137,7 @@ export default function HomePage() {
             <button
               key={a.title}
               onClick={a.onClick}
-              className="rounded-2xl border border-line bg-card p-4 text-left shadow-[var(--shadow-card)] transition-all hover:border-primary/50 active:scale-[0.98]"
+              className="rounded-[14px] border border-line bg-card p-4 text-left shadow-[var(--shadow-card)] transition-all hover:border-primary/50 active:scale-[0.98]"
             >
               <span className="text-2xl" aria-hidden>
                 {a.icon}
@@ -196,7 +206,7 @@ export default function HomePage() {
               <Link
                 key={item.id}
                 href={`/menu/${item.id}`}
-                className="w-44 shrink-0 overflow-hidden rounded-2xl border border-line bg-card shadow-[var(--shadow-card)] transition-transform active:scale-[0.98]"
+                className="w-44 shrink-0 overflow-hidden rounded-[14px] border border-line bg-card shadow-[var(--shadow-card)] transition-transform active:scale-[0.98]"
               >
                 <FoodImage
                   src={item.imageUrl}
@@ -208,7 +218,7 @@ export default function HomePage() {
                     <p className="text-sm font-bold leading-snug">{item.name}</p>
                     <VegMark tags={item.tags} />
                   </div>
-                  <p className="mt-1 text-sm font-bold text-primary-deep">
+                  <p className="mt-1 font-display text-base font-bold text-primary-deep">
                     {formatINR(item.pricePaise)}
                   </p>
                 </div>
@@ -218,7 +228,7 @@ export default function HomePage() {
         )}
       </section>
 
-      <footer className="rounded-2xl bg-card p-5 text-center text-xs text-muted">
+      <footer className="rounded-[14px] bg-card p-5 text-center text-xs text-muted">
         <p className="font-display text-base font-bold text-ink">FoodPoint</p>
         <p className="mt-1">
           Dine-in · Takeaway · Table reservations

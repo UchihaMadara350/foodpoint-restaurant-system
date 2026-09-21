@@ -139,7 +139,7 @@ export default function SettingsPage() {
                     <Input id="s-charge" type="number" min="0" max="50" step="0.25" value={chargePct} onChange={(e) => setChargePct(e.target.value)} />
                   </Field>
                 </div>
-                <p className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-[#a07414]">
+                <p className="rounded-[10px] bg-warning-soft px-4 py-3 text-sm text-warning">
                   Tax and service charge apply to future bills only — existing bills and orders are never recalculated.
                 </p>
               </CardBody>
@@ -172,7 +172,7 @@ export default function SettingsPage() {
         </div>
 
         {formError && (
-          <p role="alert" className="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
+          <p role="alert" className="mt-4 rounded-[10px] bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
             {formError}
           </p>
         )}

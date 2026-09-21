@@ -8,7 +8,7 @@ const variants: Record<Variant, string> = {
   primary:
     "bg-primary text-white shadow-sm hover:bg-primary-deep active:scale-[0.98] disabled:bg-primary/50",
   secondary:
-    "bg-white text-ink border border-line hover:border-primary/60 hover:text-primary-deep active:scale-[0.98] disabled:opacity-50",
+    "bg-card text-ink border border-line hover:border-primary hover:text-primary active:scale-[0.98] disabled:opacity-50",
   ghost: "text-muted hover:text-ink hover:bg-black/5 active:scale-[0.98]",
   danger:
     "bg-danger text-white hover:brightness-95 active:scale-[0.98] disabled:opacity-50",
@@ -17,9 +17,9 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-sm",
-  md: "h-11 px-6 text-[15px]",
-  lg: "h-13 px-8 text-base min-h-[52px]",
+  sm: "min-h-8 px-3 text-[13px]",
+  md: "min-h-10 px-4 text-sm",
+  lg: "min-h-12 px-6 text-[15px]",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -34,7 +34,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ref={ref}
       disabled={disabled || loading}
       className={cn(
-        "inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-all duration-150",
+        "inline-flex select-none items-center justify-center gap-2 rounded-[10px] font-bold transition-all duration-150",
         "disabled:cursor-not-allowed",
         variants[variant],
         sizes[size],

@@ -318,10 +318,10 @@ export default function BillPage() {
                   setPayMode(o.v);
                   setActionError(null);
                 }}
-                className={`rounded-xl border px-3 py-3 text-sm font-semibold transition-all ${
+                className={`rounded-[10px] border px-3 py-3 text-sm font-semibold transition-all ${
                   payMode === o.v
                     ? "border-primary bg-primary-soft text-primary-deep"
-                    : "border-line bg-white text-muted"
+                    : "border-line bg-card text-muted"
                 }`}
               >
                 {o.label}

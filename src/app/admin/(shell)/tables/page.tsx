@@ -197,7 +197,7 @@ export default function TablesPage() {
                 </div>
 
                 {t.session ? (
-                  <div className="mt-3 rounded-xl bg-warning-soft px-3 py-2.5 text-sm">
+                  <div className="mt-3 rounded-[10px] bg-warning-soft px-3 py-2.5 text-sm">
                     <p className="font-bold">
                       {t.session.customerName || "Guest"} · {t.session.orderCount} order(s)
                     </p>
@@ -213,7 +213,7 @@ export default function TablesPage() {
                     )}
                   </div>
                 ) : (
-                  <p className="mt-3 rounded-xl bg-success-soft px-3 py-2.5 text-sm font-medium text-success">
+                  <p className="mt-3 rounded-[10px] bg-success-soft px-3 py-2.5 text-sm font-medium text-success">
                     Free — no active session
                   </p>
                 )}
@@ -288,7 +288,7 @@ export default function TablesPage() {
             <p className="text-sm text-muted">
               Print this QR and place it on the table. The previous code no longer works.
             </p>
-            <p className="mt-3 break-all rounded-xl bg-cream px-4 py-3 font-mono text-sm">{regenResult.url}</p>
+            <p className="mt-3 break-all rounded-[10px] bg-cream px-4 py-3 font-mono text-sm">{regenResult.url}</p>
             <div className="mt-4 flex justify-end gap-2">
               <Button
                 variant="secondary"

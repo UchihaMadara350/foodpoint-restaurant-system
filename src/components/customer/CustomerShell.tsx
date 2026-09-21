@@ -42,8 +42,11 @@ function Chrome({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur">
         <div className="flex items-center justify-between gap-3 px-4 py-2.5">
           <Link href="/" className="flex items-center gap-2" aria-label="FoodPoint home">
-            <span className="grid size-9 place-items-center rounded-xl bg-primary text-lg text-white">
-              🍽️
+            <span
+              aria-hidden
+              className="grid size-9 place-items-center rounded-[11px] bg-mark font-display text-[22px] font-bold text-mark-ink"
+            >
+              F
             </span>
             <span className="font-display text-xl font-bold tracking-tight">
               FoodPoint
@@ -65,7 +68,7 @@ function Chrome({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 backdrop-blur md:hidden"
       >
         <ul className="mx-auto grid max-w-2xl grid-cols-4">
           {tabs.map((t) => {

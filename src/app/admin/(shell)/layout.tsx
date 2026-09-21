@@ -61,7 +61,7 @@ function Shell({ children }: { children: ReactNode }) {
   }
 
   const nav = (
-    <nav aria-label="Admin" className="flex flex-col gap-1 p-4">
+    <nav aria-label="Admin" className="flex flex-col gap-0.5 p-3.5">
       {NAV.map((item) => {
         const active =
           pathname === item.href || pathname.startsWith(item.href + "/");
@@ -71,10 +71,10 @@ function Shell({ children }: { children: ReactNode }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] font-semibold transition-colors",
+              "flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[15px] font-semibold transition-colors",
               active
-                ? "bg-primary text-white shadow-sm"
-                : "text-ink/70 hover:bg-black/5 hover:text-ink",
+                ? "bg-white/15 text-white shadow-sm"
+                : "text-white/70 hover:bg-white/10 hover:text-white",
             )}
           >
             <span aria-hidden className="text-lg">{item.icon}</span>
@@ -85,23 +85,38 @@ function Shell({ children }: { children: ReactNode }) {
     </nav>
   );
 
+  const brandMark = (
+    <span
+      aria-hidden
+      className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-mark font-display text-[22px] font-bold text-mark-ink"
+    >
+      {restaurantName.charAt(0).toUpperCase()}
+    </span>
+  );
+
   return (
     <div className="min-h-screen bg-cream">
       {/* Desktop sidebar */}
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-card lg:flex">
-        <div className="flex items-center gap-2 px-6 pb-2 pt-6">
-          <span className="font-display text-2xl font-bold tracking-tight">
-            <span className="text-primary">◉</span> {restaurantName}
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-coffee text-coffee-ink lg:flex">
+        <div className="flex items-center gap-2.5 px-5 pb-2 pt-5">
+          {brandMark}
+          <span className="min-w-0">
+            <span className="block truncate font-display text-lg font-bold tracking-tight text-white">
+              {restaurantName}
+            </span>
+            <span className="block truncate text-[11px] font-medium text-white/60">
+              Admin console
+            </span>
           </span>
         </div>
         <div className="flex-1 overflow-y-auto">{nav}</div>
-        <div className="border-t border-line p-4">
-          <p className="truncate px-2 text-xs text-muted" title={adminEmail}>
+        <div className="border-t border-white/10 p-4">
+          <p className="truncate px-2 text-xs text-white/60" title={adminEmail}>
             {adminEmail || "Admin"}
           </p>
           <button
             onClick={logout}
-            className="mt-2 flex w-full items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-danger hover:bg-danger-soft"
+            className="mt-2 flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-semibold text-[#f0b3ac] hover:bg-white/10"
           >
             <span aria-hidden>🚪</span> Sign out
           </button>
@@ -112,24 +127,27 @@ function Shell({ children }: { children: ReactNode }) {
       {drawerOpen && (
         <div className="no-print fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Admin navigation">
           <div className="absolute inset-0 bg-black/45" onClick={() => setDrawerOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] animate-fade-up flex-col bg-card shadow-[var(--shadow-pop)]">
-            <div className="flex items-center justify-between px-5 pb-2 pt-5">
-              <span className="font-display text-xl font-bold">
-                <span className="text-primary">◉</span> {restaurantName}
+          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] animate-fade-up flex-col bg-coffee text-coffee-ink shadow-[var(--shadow-pop)]">
+            <div className="flex items-center justify-between px-4 pb-2 pt-4">
+              <span className="flex items-center gap-2.5">
+                {brandMark}
+                <span className="font-display text-lg font-bold text-white">
+                  {restaurantName}
+                </span>
               </span>
               <button
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close navigation"
-                className="grid size-9 place-items-center rounded-full text-muted hover:bg-black/5 hover:text-ink"
+                className="grid size-9 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
               >
                 ✕
               </button>
             </div>
             <div className="flex-1 overflow-y-auto">{nav}</div>
-            <div className="border-t border-line p-4">
+            <div className="border-t border-white/10 p-4">
               <button
                 onClick={logout}
-                className="flex w-full items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-danger hover:bg-danger-soft"
+                className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-semibold text-[#f0b3ac] hover:bg-white/10"
               >
                 <span aria-hidden>🚪</span> Sign out
               </button>
@@ -140,17 +158,23 @@ function Shell({ children }: { children: ReactNode }) {
 
       <div className="lg:pl-64">
         {/* Topbar */}
-        <header className="no-print sticky top-0 z-20 border-b border-line bg-cream/90 backdrop-blur">
+        <header className="no-print sticky top-0 z-20 border-b border-line bg-card/90 backdrop-blur">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
             <button
-              className="grid size-10 place-items-center rounded-full hover:bg-black/5 lg:hidden"
+              className="grid size-10 place-items-center rounded-[10px] hover:bg-black/5 lg:hidden"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation"
             >
               <span aria-hidden className="text-xl">☰</span>
             </button>
-            <span className="font-display text-lg font-bold lg:hidden">
-              <span className="text-primary">◉</span> {restaurantName}
+            <span className="flex items-center gap-2 font-display text-lg font-bold lg:hidden">
+              <span
+                aria-hidden
+                className="grid size-8 place-items-center rounded-[9px] bg-mark font-display text-lg font-bold text-mark-ink"
+              >
+                {restaurantName.charAt(0).toUpperCase()}
+              </span>
+              {restaurantName}
             </span>
             <div className="ml-auto flex items-center gap-3">
               <span className="hidden text-sm text-muted sm:block" title={adminEmail}>

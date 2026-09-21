@@ -25,9 +25,9 @@ export function useToast() {
 }
 
 const kindCls: Record<ToastKind, string> = {
-  success: "bg-ink text-white",
+  success: "bg-coffee text-white",
   error: "bg-danger text-white",
-  info: "bg-white text-ink border border-line shadow-[var(--shadow-pop)]",
+  info: "bg-card text-ink border border-line shadow-[var(--shadow-pop)]",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -51,7 +51,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             className={cn(
-              "pointer-events-auto w-full animate-toast-in rounded-2xl px-4 py-3 text-center text-sm font-semibold",
+              "pointer-events-auto w-full animate-toast-in rounded-[14px] px-4 py-3 text-center text-sm font-semibold",
               kindCls[t.kind],
             )}
           >

@@ -74,7 +74,7 @@ export default function ItemPage({
         ← Back to menu
       </Link>
 
-      <div className="overflow-hidden rounded-3xl border border-line bg-card shadow-[var(--shadow-card)]">
+      <div className="overflow-hidden rounded-[22px] border border-line bg-card shadow-[var(--shadow-card)]">
         <FoodImage src={item.imageUrl} alt={item.name} className="h-60 w-full" />
         <div className="p-5">
           <div className="flex items-start justify-between gap-3">
@@ -145,7 +145,7 @@ export default function ItemPage({
         </Field>
       </Card>
 
-      <div className="sticky bottom-20 flex items-center justify-between gap-4 rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-pop)] md:bottom-6">
+      <div className="sticky bottom-20 flex items-center justify-between gap-4 rounded-[14px] border border-line bg-card p-4 shadow-[var(--shadow-pop)] md:bottom-6">
         <QuantityStepper value={qty} onChange={setQty} min={1} />
         <Button size="lg" onClick={handleAdd} className="flex-1">
           Add · {formatINR(lineTotal)}

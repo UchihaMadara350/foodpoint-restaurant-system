@@ -382,7 +382,7 @@ export default function MenuPage() {
                 <li key={it.id}>
                   <Card>
                     <CardBody className="flex items-center gap-4">
-                      <FoodImage src={it.imageUrl} alt={it.name} className="size-16 shrink-0 rounded-xl" />
+                      <FoodImage src={it.imageUrl} alt={it.name} className="size-16 shrink-0 rounded-[10px]" />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-bold">{it.name}</p>

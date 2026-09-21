@@ -159,7 +159,7 @@ export default function DashboardPage() {
                   <Link
                     key={o.id}
                     href="/admin/orders"
-                    className="rounded-2xl border border-line p-4 transition-colors hover:border-primary/60"
+                    className="rounded-[14px] border border-line p-4 transition-colors hover:border-primary/60"
                   >
                     <div className="flex items-center justify-between">
                       <p className="font-bold">

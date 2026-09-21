@@ -40,7 +40,7 @@ export default function TakeawayPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="overflow-hidden rounded-3xl bg-ink text-white shadow-[var(--shadow-card)]">
+      <section className="overflow-hidden rounded-[22px] bg-coffee text-white shadow-[var(--shadow-card)]">
         <div className="px-6 py-10">
           <p className="text-sm font-semibold uppercase tracking-widest text-white/70">
             Takeaway
@@ -64,7 +64,7 @@ export default function TakeawayPage() {
         <div className="grid gap-3">
           {STEPS.map((s) => (
             <Card key={s.title} className="flex items-center gap-4 p-4">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-2xl">
+              <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-primary-soft text-2xl">
                 {s.icon}
               </span>
               <div>
@@ -99,7 +99,7 @@ export default function TakeawayPage() {
                 key={item.id}
                 href={`/menu/${item.id}`}
                 onClick={() => setMode("takeaway")}
-                className="w-44 shrink-0 overflow-hidden rounded-2xl border border-line bg-card shadow-[var(--shadow-card)] transition-transform active:scale-[0.98]"
+                className="w-44 shrink-0 overflow-hidden rounded-[14px] border border-line bg-card shadow-[var(--shadow-card)] transition-transform active:scale-[0.98]"
               >
                 <FoodImage src={item.imageUrl} alt={item.name} className="h-28 w-full" />
                 <div className="p-3">

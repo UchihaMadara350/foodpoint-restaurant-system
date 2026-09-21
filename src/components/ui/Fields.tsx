@@ -25,7 +25,7 @@ export function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-sm font-semibold">
+      <label htmlFor={htmlFor} className="text-xs font-bold">
         {label} {required && <span className="text-danger" aria-hidden>*</span>}
       </label>
       {children}
@@ -39,7 +39,7 @@ export function Field({
 }
 
 const inputCls =
-  "h-11 w-full rounded-xl border border-line bg-white px-4 text-[15px] placeholder:text-muted/70 transition-colors focus:border-primary disabled:bg-black/5 disabled:opacity-60";
+  "h-11 w-full rounded-[10px] border border-line bg-cream px-3 text-[15px] placeholder:text-muted/70 transition-all focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-soft)] disabled:bg-black/5 disabled:opacity-60";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...rest }, ref) => (

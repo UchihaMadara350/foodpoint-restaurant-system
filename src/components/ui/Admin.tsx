@@ -24,7 +24,7 @@ export function StatCard({
     <Card>
       <CardBody className="flex items-center gap-4">
         {icon && (
-          <span className={`grid size-12 shrink-0 place-items-center rounded-2xl text-2xl ${iconBg[tone]}`}>
+          <span className={`grid size-12 shrink-0 place-items-center rounded-[10px] text-2xl ${iconBg[tone]}`}>
             {icon}
           </span>
         )}

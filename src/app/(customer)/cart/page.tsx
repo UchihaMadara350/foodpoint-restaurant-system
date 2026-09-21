@@ -30,9 +30,9 @@ function LineRow({ line }: { line: CartLine }) {
   return (
     <Card className="flex gap-3 p-3">
       {loading || !item ? (
-        <div className="size-20 shrink-0 animate-pulse rounded-xl bg-black/5" />
+        <div className="size-20 shrink-0 animate-pulse rounded-[10px] bg-black/5" />
       ) : (
-        <FoodImage src={item.imageUrl} alt={item.name} className="size-20 shrink-0 rounded-xl" />
+        <FoodImage src={item.imageUrl} alt={item.name} className="size-20 shrink-0 rounded-[10px]" />
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-2">
@@ -363,10 +363,10 @@ export default function CartPage() {
                         type="button"
                         onClick={() => setPayMode(o.v)}
                         aria-pressed={payMode === o.v}
-                        className={`rounded-xl border px-4 py-3 text-sm font-semibold transition-all ${
+                        className={`rounded-[10px] border px-4 py-3 text-sm font-semibold transition-all ${
                           payMode === o.v
                             ? "border-primary bg-primary-soft text-primary-deep"
-                            : "border-line bg-white text-muted"
+                            : "border-line bg-card text-muted"
                         }`}
                       >
                         {o.label}

@@ -1,7 +1,7 @@
 "use client";
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Fields";
@@ -18,6 +18,10 @@ function LoginForm() {
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    document.title = "Admin sign in · FoodPoint";
+  }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -48,8 +52,16 @@ function LoginForm() {
     <main className="grid min-h-screen place-items-center bg-cream px-4 py-10">
       <div className="w-full max-w-sm animate-fade-up">
         <div className="mb-8 text-center">
-          <p className="font-display text-3xl font-bold tracking-tight">
-            <span className="text-primary">◉</span> FoodPoint
+          <p className="flex items-center justify-center gap-2.5">
+            <span
+              aria-hidden
+              className="grid size-10 place-items-center rounded-[11px] bg-mark font-display text-2xl font-bold text-mark-ink"
+            >
+              F
+            </span>
+            <span className="font-display text-3xl font-bold tracking-tight">
+              FoodPoint
+            </span>
           </p>
           <p className="mt-2 text-sm text-muted">Admin console — sign in to continue</p>
         </div>
@@ -79,7 +91,7 @@ function LoginForm() {
                 />
               </Field>
               {generalError && (
-                <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
+                <p role="alert" className="rounded-[10px] bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
                   {generalError}
                 </p>
               )}

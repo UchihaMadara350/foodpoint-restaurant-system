@@ -99,7 +99,7 @@ export default function BookPage() {
         <p className="mx-auto mt-2 max-w-xs text-sm text-muted">
           We look forward to hosting you, {done.name}.
         </p>
-        <dl className="mx-auto mt-4 max-w-xs rounded-2xl bg-cream p-4 text-left text-sm">
+        <dl className="mx-auto mt-4 max-w-xs rounded-[14px] bg-cream p-4 text-left text-sm">
           <div className="flex justify-between py-1">
             <dt className="text-muted">Date</dt>
             <dd className="font-semibold">{done.date}</dd>

@@ -22,10 +22,14 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 
 ```bash
 npm install
 cp .env.example .env        # fill in secrets (see below)
-npx prisma migrate dev      # create the database
-npm run db:seed             # demo menu, tables, admin
+npm run db:push:local       # create the local SQLite database
+npm run db:seed:local       # demo menu, tables, admin
 npm run dev                 # http://localhost:3000
 ```
+
+Local dev uses SQLite via `prisma/schema.local.prisma` (zero setup).
+`prisma/schema.prisma` is the canonical **PostgreSQL** schema used in production;
+keep the two files in sync — only the datasource provider may differ.
 
 Demo admin: `admin@foodpoint.local` / `admin123` — **change or disable before production.**
 
@@ -33,9 +37,10 @@ Demo admin: `admin@foodpoint.local` / `admin123` — **change or disable before 
 
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | SQLite `file:./dev.db` locally; Postgres URL in production |
-| `ADMIN_PASSWORD_HASH` | bcrypt hash of the admin password (seeded default is `admin123`) |
-| `SESSION_SECRET` | signs admin session cookies |
+| `DATABASE_URL` | Local: SQLite `file:./dev.db`. Production: Postgres connection string |
+| `SESSION_PASSWORD` | 32+ char random string sealing the admin session cookie |
+| `ADMIN_PASSWORD` | admin password used when seeding (default `admin123` if unset) |
+| `NEXT_PUBLIC_APP_URL` | public base URL (used in QR codes) |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | online payments (leave empty to disable; cash still works) |
 | `RAZORPAY_WEBHOOK_SECRET` | verifies Razorpay webhook callbacks |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | public key for the checkout widget |
@@ -45,11 +50,19 @@ Demo admin: `admin@foodpoint.local` / `admin123` — **change or disable before 
 - `npm run dev` — development server
 - `npm run build` / `npm start` — production build and serve
 - `npx tsc --noEmit` — type check
-- `npm run db:seed` — reseed demo data (idempotent)
+- `npm run db:push:local` / `db:migrate:local` / `db:seed:local` — local SQLite database tasks
+- `npm run prisma:generate:local` — regenerate the Prisma client for local SQLite dev
 
 ## Deploying
 
-Deploy to Vercel (or any Node host) with a Postgres `DATABASE_URL` and run `prisma migrate deploy` on release. Set all secrets above as environment variables — never commit `.env`.
+Vercel + Postgres (e.g. Neon via the Vercel Marketplace):
+
+1. Import this repo in Vercel and add a Postgres database — `DATABASE_URL` is injected automatically.
+2. Set env vars: `SESSION_PASSWORD` (32+ random chars), `ADMIN_PASSWORD` (strong password for the first seed), `SEED_DATABASE=true` for the first deploy only, and `NEXT_PUBLIC_APP_URL` once you know the deployment URL.
+3. Deploy. The `vercel-build` script runs `prisma generate && prisma db push`, seeds once when `SEED_DATABASE=true`, then `next build`.
+4. After the first deploy, remove `SEED_DATABASE`, set `NEXT_PUBLIC_APP_URL` to the real URL, and redeploy so QR codes point at the right domain.
+
+Never commit `.env`. Set all secrets above as environment variables.
 
 ## Key design rules
 

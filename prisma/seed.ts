@@ -10,16 +10,22 @@ async function main() {
   console.log("Seeding FoodPoint…");
 
   // ── Admin ──────────────────────────────────────────────────────────────
+  // Production: set ADMIN_PASSWORD env when seeding (e.g. Vercel env var)
+  // so the first deploy gets a strong password instead of the dev default.
+  // The upsert never overwrites an existing admin row (update: {}).
+  const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
   await db.admin.upsert({
     where: { email: "admin@foodpoint.local" },
     create: {
       email: "admin@foodpoint.local",
       name: "Restaurant Admin",
-      passwordHash: await hashPassword("admin123"),
+      passwordHash: await hashPassword(adminPassword),
     },
     update: {},
   });
-  console.log("  admin: admin@foodpoint.local / admin123");
+  console.log(
+    `  admin: admin@foodpoint.local ${process.env.ADMIN_PASSWORD ? "(custom ADMIN_PASSWORD)" : "/ admin123"}`
+  );
 
   // ── Settings ───────────────────────────────────────────────────────────
   await db.restaurantSetting.upsert({

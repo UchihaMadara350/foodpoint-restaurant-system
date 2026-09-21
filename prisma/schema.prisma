@@ -1,8 +1,11 @@
 // ─── FoodPoint · Prisma schema ─────────────────────────────────────────────
-// Local dev uses SQLite (zero setup). For production PostgreSQL:
-//   1. change provider to "postgresql"
-//   2. point DATABASE_URL at your Postgres instance
-//   3. run `prisma migrate deploy`
+// Canonical schema: PostgreSQL (production, e.g. Vercel + Neon).
+//   • Deploy: `prisma generate && prisma db push` with DATABASE_URL set.
+//   • One-off seed on a fresh DB: SEED_DATABASE=true (see package.json
+//     "vercel-build"). The seed is idempotent (upserts + existence guards).
+// Local dev uses SQLite (zero setup) via prisma/schema.local.prisma — it is
+// identical except for the datasource provider. Keep the two files in sync;
+// only the datasource block below may differ.
 //
 // Conventions:
 //   • Money is ALWAYS stored as integer minor units (paise) in Int fields.
@@ -15,7 +18,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

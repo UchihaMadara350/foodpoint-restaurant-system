@@ -8,7 +8,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "vercel-build": "prisma generate && prisma db push && if [ \"$SEED_DATABASE\" = \"true\" ]; then npx tsx prisma/seed.ts; fi && next build",
+    "db:push:local": "prisma db push --schema=prisma/schema.local.prisma",
+    "db:migrate:local": "prisma migrate dev --schema=prisma/schema.local.prisma",
+    "db:seed:local": "prisma generate --schema=prisma/schema.local.prisma && tsx prisma/seed.ts",
+    "prisma:generate:local": "prisma generate --schema=prisma/schema.local.prisma"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

@@ -1,0 +1,278 @@
+// ─── FoodPoint · Prisma schema ─────────────────────────────────────────────
+// Local dev uses SQLite (zero setup). For production PostgreSQL:
+//   1. change provider to "postgresql"
+//   2. point DATABASE_URL at your Postgres instance
+//   3. run `prisma migrate deploy`
+//
+// Conventions:
+//   • Money is ALWAYS stored as integer minor units (paise) in Int fields.
+//   • Statuses are String fields; the canonical values live in
+//     src/lib/types.ts as TypeScript unions (keeps SQLite ↔ Postgres portable).
+//   • Nothing trusts the client: prices/totals/discounts are recomputed server-side.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ── Admin (single role only — no staff/employee accounts) ──────────────────
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ── Restaurant settings (singleton row, id = "default") ───────────────────
+model RestaurantSetting {
+  id                 String   @id @default("default")
+  name               String   @default("FoodPoint")
+  tagline            String   @default("Good food, good mood.")
+  phone              String   @default("")
+  email              String   @default("")
+  address            String   @default("")
+  logoUrl            String?
+  currency           String   @default("INR")
+  currencySymbol     String   @default("₹")
+  taxBps             Int      @default(500) // 5.00% — basis points
+  serviceChargeBps   Int      @default(0)
+  openTime           String   @default("11:00")
+  closeTime          String   @default("23:00")
+  bookingSlotMinutes Int      @default(60)
+  bookingMaxGuests   Int      @default(20)
+  bookingAdvanceDays Int      @default(14)
+  updatedAt          DateTime @updatedAt
+}
+
+// ── Monotonic counters for human-readable numbers (ORD-1001 …) ─────────────
+model Sequence {
+  name    String @id
+  nextVal Int    @default(1001)
+}
+
+// ── Tables ────────────────────────────────────────────────────────────────
+model DiningTable {
+  id             String         @id @default(cuid())
+  number         String         @unique // "12"
+  capacity       Int            @default(4)
+  status         String         @default("AVAILABLE") // AVAILABLE|OCCUPIED|RESERVED|MAINTENANCE
+  qrToken        String         @unique // secret token embedded in the QR code
+  qrTokenVersion Int            @default(1)
+  isActive       Boolean        @default(true)
+  sortOrder      Int            @default(0)
+  sessions       TableSession[]
+  reservations   Reservation[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@map("tables")
+}
+
+// ── Live dining visit. ONE active session per table (server-enforced). ─────
+model TableSession {
+  id           String      @id @default(cuid())
+  tableId      String
+  table        DiningTable @relation(fields: [tableId], references: [id])
+  sessionToken String      @unique // secure random; held in an httpOnly cookie
+  // DB-enforced single active session per table: a live session carries the
+  // constant "ACTIVE"; closed/cleared sessions are NULL, and NULLs never
+  // collide in a unique index (SQLite and PostgreSQL alike).
+  activeLock   String?
+  status       String      @default("ACTIVE") // ACTIVE|BILL_REQUESTED|PAYMENT_PENDING|CLOSED|CLEARED
+  customerName String?
+  customerPhone String?
+  startedAt    DateTime    @default(now())
+  closedAt     DateTime?
+  orders       Order[]
+  bill         Bill?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([tableId, activeLock])
+}
+
+// ── Menu ──────────────────────────────────────────────────────────────────
+model MenuCategory {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  sortOrder Int        @default(0)
+  isActive  Boolean    @default(true)
+  items     MenuItem[]
+}
+
+model MenuItem {
+  id          String          @id @default(cuid())
+  categoryId  String
+  category    MenuCategory    @relation(fields: [categoryId], references: [id])
+  name        String
+  slug        String          @unique
+  description String          @default("")
+  pricePaise  Int
+  imageUrl    String          @default("")
+  isAvailable Boolean         @default(true)
+  isFeatured  Boolean         @default(false)
+  isChefsPick Boolean         @default(false)
+  tags        String          @default("[]") // JSON string array, e.g. ["veg","spicy"]
+  sortOrder   Int             @default(0)
+  addOns      MenuItemAddOn[]
+  orderItems  OrderItem[]
+}
+
+model MenuItemAddOn {
+  id          String   @id @default(cuid())
+  menuItemId  String
+  menuItem    MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  name        String
+  pricePaise  Int      @default(0)
+  isAvailable Boolean  @default(true)
+  sortOrder   Int      @default(0)
+}
+
+// ── Orders ────────────────────────────────────────────────────────────────
+model Order {
+  id             String        @id @default(cuid())
+  orderNumber    String        @unique
+  type           String // DINE_IN | TAKEAWAY
+  status         String        @default("RECEIVED") // RECEIVED|SERVED|CANCELLED
+  tableSessionId String?
+  tableSession   TableSession? @relation(fields: [tableSessionId], references: [id])
+  tableId        String?
+  customerName   String?
+  customerPhone  String?
+  customerEmail  String?
+  pickupTime     String?
+  note           String        @default("")
+  idempotencyKey String        @unique // client-generated UUID per "Place order" click
+  subtotalPaise  Int
+  taxPaise       Int           @default(0)
+  discountPaise  Int           @default(0)
+  totalPaise     Int
+  paymentStatus  String        @default("UNPAID") // UNPAID|PAID|REFUNDED
+  items          OrderItem[]
+  payments       Payment[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model OrderItem {
+  id             String           @id @default(cuid())
+  orderId        String
+  order          Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId     String
+  menuItem       MenuItem         @relation(fields: [menuItemId], references: [id])
+  name           String // price/name snapshot at order time
+  unitPricePaise Int
+  quantity       Int
+  note           String           @default("")
+  lineTotalPaise Int
+  addOns         OrderItemAddOn[]
+}
+
+model OrderItemAddOn {
+  id          String    @id @default(cuid())
+  orderItemId String
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  addOnId     String?
+  name        String // snapshot
+  pricePaise  Int // snapshot
+  quantity    Int       @default(1)
+}
+
+// ── Final bill for a table session (dine-in pays here, once) ───────────────
+model Bill {
+  id                 String        @id @default(cuid())
+  billNumber         String        @unique
+  tableSessionId     String        @unique
+  tableSession       TableSession  @relation(fields: [tableSessionId], references: [id])
+  status             String        @default("OPEN") // OPEN|FINAL_REQUESTED|PAYMENT_PENDING|PAID|CANCELLED
+  subtotalPaise      Int
+  taxPaise           Int
+  serviceChargePaise Int           @default(0)
+  discountPaise      Int           @default(0)
+  offerId            String?
+  offer              Offer?        @relation(fields: [offerId], references: [id])
+  offerCode          String?
+  totalPaise         Int
+  paidAt             DateTime?
+  payments           Payment[]
+  usages             OfferUsage[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+// ── Payments (never trust the client; Razorpay verified server-side) ───────
+model Payment {
+  id                String   @id @default(cuid())
+  reference         String   @unique // PAY-xxxx — our own reference
+  billId            String?
+  bill              Bill?    @relation(fields: [billId], references: [id])
+  orderId           String? // takeaway orders pay directly against the order
+  order             Order?   @relation(fields: [orderId], references: [id])
+  method            String // ONLINE | CASH | MIXED
+  onlinePaise       Int      @default(0)
+  cashPaise         Int      @default(0)
+  amountPaise       Int
+  status            String   @default("PENDING") // PENDING|SUCCESS|CASH_PENDING|CASH_CONFIRMED|FAILED
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  razorpaySignature String?
+  idempotencyKey    String?  @unique
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ── Reservations (future bookings — separate from live table sessions) ─────
+model Reservation {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  name           String
+  phone          String
+  email          String?
+  date           String // YYYY-MM-DD
+  timeSlot       String // HH:MM (24h)
+  guests         Int
+  tableId        String?
+  table          DiningTable? @relation(fields: [tableId], references: [id])
+  status         String       @default("PENDING") // PENDING|CONFIRMED|CANCELLED|COMPLETED
+  specialRequest String       @default("")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+// ── Offers / discounts (always computed server-side) ───────────────────────
+model Offer {
+  id               String       @id @default(cuid())
+  name             String
+  code             String       @unique
+  type             String // PERCENT | FLAT
+  valueBps         Int          @default(0) // PERCENT: e.g. 1000 = 10%
+  valuePaise       Int          @default(0) // FLAT
+  categoryId       String? // optional: category-scoped offer
+  minOrderPaise    Int          @default(0)
+  maxDiscountPaise Int?
+  startsAt         DateTime
+  endsAt           DateTime
+  isActive         Boolean      @default(true)
+  usages           OfferUsage[]
+  bills            Bill[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model OfferUsage {
+  id            String   @id @default(cuid())
+  offerId       String
+  offer         Offer    @relation(fields: [offerId], references: [id])
+  billId        String?
+  bill          Bill?    @relation(fields: [billId], references: [id])
+  orderId       String?
+  discountPaise Int
+  createdAt     DateTime @default(now())
+}

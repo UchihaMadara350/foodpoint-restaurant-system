@@ -1,0 +1,29 @@
+/* Admin print styles: clean receipts, no chrome. */
+@media print {
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  /* Modal + toast overlays must not print */
+  div.fixed.inset-0.z-50,
+  div.fixed.bottom-6.z-\[60\] {
+    display: none !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    font-size: 12px !important;
+  }
+  .print-area * {
+    color: #000 !important;
+    background: transparent !important;
+  }
+  @page {
+    margin: 8mm;
+  }
+}

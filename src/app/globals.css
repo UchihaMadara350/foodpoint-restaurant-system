@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── FoodPoint design tokens (from admin dashboard reference) ── */
+  --color-primary: #f59a2f;
+  --color-primary-deep: #dd8216;
+  --color-primary-soft: #fdf1de;
+  --color-ink: #202020;
+  --color-muted: #777777;
+  --color-cream: #f7f5f1;
+  --color-card: #ffffff;
+  --color-line: #e9e5de;
+  --color-success: #35b86b;
+  --color-success-soft: #e5f6ec;
+  --color-warning: #f5b942;
+  --color-warning-soft: #fdf3dd;
+  --color-danger: #e85d5d;
+  --color-danger-soft: #fdecec;
+  --color-info: #4a90d9;
+  --color-info-soft: #e8f1fb;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  --shadow-card: 0 1px 2px rgb(32 32 32 / 0.04), 0 8px 24px -12px rgb(32 32 32 / 0.08);
+  --shadow-pop: 0 12px 40px -12px rgb(32 32 32 / 0.25);
+
+  --animate-fade-up: fade-up 0.35s ease both;
+  --animate-toast-in: toast-in 0.25s ease both;
+  --animate-modal-in: modal-in 0.22s ease both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+/* Accessible, always-visible focus */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Slim warm scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d8d2c7 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #d8d2c7;
+  border-radius: 8px;
+}
+
+/* Number inputs: hide spinners, we use steppers */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ── Print: receipts ─────────────────────────────────────────── */
+@media print {
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

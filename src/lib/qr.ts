@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 export function tableUrl(qrToken: string): string {
   const base =
     process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  return `${base.replace(/\/$/, "")}/table/${qrToken}`;
+  return `${base.replace(/\/$/, "")}/t/${qrToken}`;
 }
 
 /** PNG data URL of the QR code for a table token (for download/print). */

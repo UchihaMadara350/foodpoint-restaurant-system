@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { FoodImage, QuantityStepper, SegmentedControl } from "@/components/ui/Controls";
+import { FoodImage, QuantityStepper } from "@/components/ui/Controls";
 import { Field, Input } from "@/components/ui/Fields";
 import { LoadingState, EmptyState, ErrorState } from "@/components/ui/States";
 import { useToast } from "@/components/ui/Toast";
@@ -12,7 +12,7 @@ import { formatINR } from "@/lib/money";
 import { post, ApiError } from "@/lib/api";
 import { useMenu } from "@/components/customer/MenuProvider";
 import { useCart, type CartLine } from "@/components/customer/CartProvider";
-import { useCustomerMode, type CustomerMode } from "@/components/customer/CustomerShell";
+import { useCustomerMode } from "@/components/customer/CustomerShell";
 import { useSession } from "@/components/customer/useSession";
 import type { PlacedOrder, PendingPayment } from "@/components/customer/types";
 
@@ -84,7 +84,7 @@ function LineRow({ line }: { line: CartLine }) {
 export default function CartPage() {
   const router = useRouter();
   const toast = useToast();
-  const { mode, setMode } = useCustomerMode();
+  const { mode } = useCustomerMode();
   const { lines, clear, count } = useCart();
   const { items, loading: menuLoading } = useMenu();
   const { session, loading: sessionLoading } = useSession();
@@ -110,12 +110,6 @@ export default function CartPage() {
       return sum + (item.pricePaise + addons) * l.quantity;
     }, 0);
   }, [lines, items]);
-
-  const switchMode = (m: CustomerMode) => {
-    if (m === mode) return;
-    setFormError(null);
-    setMode(m);
-  };
 
   const placeOrder = async () => {
     setFormError(null);
@@ -253,16 +247,6 @@ export default function CartPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="font-display text-2xl font-bold tracking-tight">Your cart</h1>
-
-      <SegmentedControl<CustomerMode>
-        ariaLabel="Cart type"
-        value={mode}
-        onChange={switchMode}
-        options={[
-          { value: "dinein", label: "Dine-in", count: undefined },
-          { value: "takeaway", label: "Takeaway" },
-        ]}
-      />
 
       {menuLoading ? (
         <LoadingState label="Loading cart…" />

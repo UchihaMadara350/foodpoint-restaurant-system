@@ -199,7 +199,7 @@ export default function CartPage() {
       // implying the order failed.
       const payment = await post<{
         payment: { id: string; reference: string; status: string };
-        razorpay?: { orderId: string; amountPaise: number; currency: string; keyId: string };
+        razorpay?: { orderId: string; amountPaise: number; currency: string; keyId: string; testMode: boolean };
       }>("/api/payments/init", {
         idempotencyKey: crypto.randomUUID(),
         method: payMode === "online" ? "ONLINE" : "CASH",

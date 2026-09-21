@@ -165,7 +165,7 @@ export default function BillPage() {
     try {
       const res = await post<{
         payment: { id: string; reference: string; status: string };
-        razorpay?: { orderId: string; amountPaise: number; currency: string; keyId: string };
+        razorpay?: { orderId: string; amountPaise: number; currency: string; keyId: string; testMode: boolean };
         deduped?: boolean;
       }>("/api/payments/init", {
         idempotencyKey: crypto.randomUUID(),

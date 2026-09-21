@@ -118,5 +118,7 @@ export interface PendingPayment {
     amountPaise: number;
     currency: string;
     keyId: string;
+    /** True when the key is a Razorpay test key — no real money moves. */
+    testMode: boolean;
   };
 }

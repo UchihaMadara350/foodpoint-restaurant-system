@@ -104,9 +104,9 @@ export default function PayPage() {
             fullySettled?: boolean;
           }>("/api/payments/verify", {
             paymentId: pending.paymentId,
-            razorpay_payment_id: resp.razorpay_payment_id,
-            razorpay_order_id: resp.razorpay_order_id,
-            razorpay_signature: resp.razorpay_signature,
+            razorpayOrderId: resp.razorpay_order_id,
+            razorpayPaymentId: resp.razorpay_payment_id,
+            razorpaySignature: resp.razorpay_signature,
           });
           try {
             sessionStorage.removeItem("fp_pay");
@@ -184,6 +184,11 @@ export default function PayPage() {
         {pending && pending.cashPaise > 0 && (
           <p className="mt-2 text-sm text-muted">
             + {formatINR(pending.cashPaise)} to be paid in cash at the counter.
+          </p>
+        )}
+        {pending?.razorpay?.testMode && (
+          <p className="mx-auto mt-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-800">
+            Test mode — no real money will be charged
           </p>
         )}
 

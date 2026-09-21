@@ -11,6 +11,26 @@ const bodySchema = paymentInitSchema.extend({
   orderId: z.string().optional(),
 });
 
+/** Rebuild the Razorpay checkout context for a resumed (deduped) payment. */
+function razorpayResume(p: {
+  razorpayOrderId: string | null;
+  method: string;
+  onlinePaise: number;
+}) {
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!p.razorpayOrderId || p.method === "CASH" || !keyId || !keySecret) {
+    return null;
+  }
+  return {
+    orderId: p.razorpayOrderId,
+    amountPaise: p.onlinePaise,
+    currency: "INR",
+    keyId,
+    testMode: keyId.startsWith("rzp_test_"),
+  };
+}
+
 /**
  * Start a payment. The server recomputes what is owed and validates that
  * online + cash === total exactly. Never trusts client totals.
@@ -25,7 +45,14 @@ export const POST = handle(async (req: Request) => {
   const dup = await db.payment.findUnique({
     where: { idempotencyKey: body.idempotencyKey },
   });
-  if (dup) return ok({ payment: serialize(dup), deduped: true });
+  if (dup) {
+    return ok({
+      payment: serialize(dup),
+      deduped: true,
+      razorpay: razorpayResume(dup),
+      onlineConfigured: isRazorpayConfigured(),
+    });
+  }
 
   let totalPaise: number;
   let billId: string | null = null;
@@ -51,7 +78,14 @@ export const POST = handle(async (req: Request) => {
       },
       orderBy: { createdAt: "desc" },
     });
-    if (pending) return ok({ payment: serialize(pending), deduped: true });
+    if (pending) {
+      return ok({
+        payment: serialize(pending),
+        deduped: true,
+        razorpay: razorpayResume(pending),
+        onlineConfigured: isRazorpayConfigured(),
+      });
+    }
     totalPaise = bill.totalPaise;
     billId = bill.id;
   } else {
@@ -62,7 +96,14 @@ export const POST = handle(async (req: Request) => {
       where: { orderId: order.id, status: { in: ["PENDING", "CASH_PENDING"] } },
       orderBy: { createdAt: "desc" },
     });
-    if (pending) return ok({ payment: serialize(pending), deduped: true });
+    if (pending) {
+      return ok({
+        payment: serialize(pending),
+        deduped: true,
+        razorpay: razorpayResume(pending),
+        onlineConfigured: isRazorpayConfigured(),
+      });
+    }
     totalPaise = order.totalPaise;
     orderId = order.id;
   }
@@ -89,6 +130,7 @@ export const POST = handle(async (req: Request) => {
   // Online / mixed-online leg goes through Razorpay.
   let razorpayOrderId: string | null = null;
   let keyId: string | null = null;
+  let testMode = false;
   if (body.method !== "CASH") {
     try {
       const rzp = getRazorpay();
@@ -100,6 +142,7 @@ export const POST = handle(async (req: Request) => {
       });
       razorpayOrderId = rzpOrder.id as string;
       keyId = process.env.RAZORPAY_KEY_ID!;
+      testMode = keyId.startsWith("rzp_test_");
     } catch (e) {
       if (e instanceof RazorpayNotConfigured) {
         return err(
@@ -146,7 +189,13 @@ export const POST = handle(async (req: Request) => {
       deduped: false,
       razorpay:
         razorpayOrderId && keyId
-          ? { orderId: razorpayOrderId, amountPaise: online, keyId }
+          ? {
+              orderId: razorpayOrderId,
+              amountPaise: online,
+              currency: "INR",
+              keyId,
+              testMode,
+            }
           : null,
       onlineConfigured: isRazorpayConfigured(),
     },

@@ -22,6 +22,7 @@ export interface SessionOrderItem {
 export interface SessionOrder {
   id: string;
   orderNumber: string;
+  type: string;
   status: string;
   totalPaise: number;
   createdAt: string;
@@ -56,6 +57,7 @@ export interface BillPreviewItem {
 
 export interface BillPreviewOrder {
   orderNumber: string;
+  type: string;
   status: string;
   createdAt: string;
   items: BillPreviewItem[];

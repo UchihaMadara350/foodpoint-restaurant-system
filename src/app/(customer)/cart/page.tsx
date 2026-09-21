@@ -89,6 +89,10 @@ export default function CartPage() {
   const { items, loading: menuLoading } = useMenu();
   const { session, loading: sessionLoading } = useSession();
 
+  // Seated with an active table session: a takeaway order folds into the
+  // table's single bill (paid at the end) instead of a separate checkout.
+  const sessionActive = session?.status === "ACTIVE";
+
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [offerCode, setOfferCode] = useState("");
@@ -119,7 +123,7 @@ export default function CartPage() {
       setFormError("No active table session. Scan your table's QR code first.");
       return;
     }
-    if (mode === "takeaway") {
+    if (mode === "takeaway" && !sessionActive) {
       if (name.trim().length < 2) {
         setFormError("Please enter your name for the takeaway order.");
         return;
@@ -135,8 +139,9 @@ export default function CartPage() {
     try {
       // Validate the offer code first: the order endpoint treats an
       // inapplicable code as a hard error, so check it up front.
+      // (Session-attached takeaway orders apply offers on the final bill.)
       const code = offerCode.trim().toUpperCase();
-      if (mode === "takeaway" && code) {
+      if (mode === "takeaway" && !sessionActive && code) {
         const v = await post<{ valid: boolean; message?: string }>(
           "/api/offers/validate",
           { code, subtotalPaise: subtotal },
@@ -151,26 +156,36 @@ export default function CartPage() {
         }
       }
 
-      const order = await post<{ order: PlacedOrder }>("/api/orders", {
-        idempotencyKey: crypto.randomUUID(),
-        mode,
-        items: lines.map((l) => ({
-          menuItemId: l.menuItemId,
-          quantity: l.quantity,
-          note: l.note,
-          addOns: l.addOns,
-        })),
-        ...(mode === "takeaway"
-          ? {
-              customerName: name.trim(),
-              customerPhone: phone.trim(),
-              offerCode: offerCode.trim().toUpperCase() || undefined,
-            }
-          : {}),
-      });
+      const order = await post<{ order: PlacedOrder; attachedToSession?: boolean }>(
+        "/api/orders",
+        {
+          idempotencyKey: crypto.randomUUID(),
+          mode,
+          items: lines.map((l) => ({
+            menuItemId: l.menuItemId,
+            quantity: l.quantity,
+            note: l.note,
+            addOns: l.addOns,
+          })),
+          ...(mode === "takeaway" && !sessionActive
+            ? {
+                customerName: name.trim(),
+                customerPhone: phone.trim(),
+                offerCode: offerCode.trim().toUpperCase() || undefined,
+              }
+            : {}),
+        },
+      );
 
       placed = order.order;
       clear();
+
+      // Takeaway folded into the table's bill — no separate checkout.
+      if (order.attachedToSession) {
+        toast("success", `Takeaway order ${placed.orderNumber} added to your table bill.`);
+        router.push("/session");
+        return;
+      }
 
       if (mode === "dinein") {
         toast("success", `Order ${placed.orderNumber} placed!`);
@@ -295,6 +310,18 @@ export default function CartPage() {
                   </Link>
                 </div>
               )
+            ) : sessionActive ? (
+              <div className="rounded-[14px] bg-primary-soft p-4">
+                <p className="text-sm font-bold text-primary-deep">
+                  Goes on your table bill
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                  You&apos;re seated at Table {session!.tableNumber} — this
+                  takeaway order will be added to your table&apos;s single
+                  bill. Pay once at the end, and you can apply an offer code
+                  on the final bill.
+                </p>
+              </div>
             ) : (
               <div className="flex flex-col gap-4">
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -369,8 +396,11 @@ export default function CartPage() {
                 <span className="font-bold">{formatINR(subtotal)}</span>
               </div>
               <p className="mt-1 text-xs text-muted">
-                Taxes{mode === "takeaway" ? " and any offer discount are" : " are"} calculated
-                securely at checkout.
+                Taxes
+                {mode === "takeaway" && !sessionActive
+                  ? " and any offer discount are"
+                  : " are"}{" "}
+                calculated securely at checkout.
               </p>
               {formError && (
                 <p role="alert" className="mt-3 text-sm font-medium text-danger">
@@ -386,9 +416,11 @@ export default function CartPage() {
               >
                 {mode === "dinein"
                   ? "Place order · pay at the end"
-                  : payMode === "online"
-                    ? "Place order & pay online"
-                    : "Place order · pay at pickup"}
+                  : sessionActive
+                    ? "Add to table bill"
+                    : payMode === "online"
+                      ? "Place order & pay online"
+                      : "Place order · pay at pickup"}
               </Button>
             </div>
           </Card>

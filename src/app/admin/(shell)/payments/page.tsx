@@ -111,6 +111,7 @@ export default function PaymentsPage() {
                   <p className="text-xs text-muted">
                     {p.billNumber ?? p.orderNumber ?? "—"}
                     {p.tableNumber ? ` · Table #${p.tableNumber}` : ""}
+                    {!p.tableNumber && p.orderType === "TAKEAWAY" ? " · Takeaway" : ""}
                   </p>
                 </div>
               ),

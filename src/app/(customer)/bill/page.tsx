@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { StatusBadge } from "@/components/ui/Badge";
+import { StatusBadge, Badge } from "@/components/ui/Badge";
 import { Field, Input } from "@/components/ui/Fields";
 import { LoadingState, ErrorState, EmptyState } from "@/components/ui/States";
 import { formatINR } from "@/lib/money";
@@ -238,8 +238,9 @@ export default function BillPage() {
         <div className="flex flex-col gap-4">
           {bill.orders.map((o) => (
             <div key={o.orderNumber}>
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+              <p className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
                 {o.orderNumber}
+                {o.type === "TAKEAWAY" && <Badge tone="info">Takeaway</Badge>}
               </p>
               <ul className="flex flex-col gap-1">
                 {o.items.map((it, idx) => (

@@ -4,7 +4,7 @@ import { get } from "@/lib/api";
 import { formatINR } from "@/lib/money";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
 import { StatCard, PageHeader, DataTable } from "@/components/ui/Admin";
-import { StatusBadge } from "@/components/ui/Badge";
+import { StatusBadge, Badge } from "@/components/ui/Badge";
 import { LoadingState, ErrorState, EmptyState } from "@/components/ui/States";
 import { useAdminQuery, formatDateTime } from "@/components/admin/hooks";
 
@@ -162,8 +162,11 @@ export default function DashboardPage() {
                     className="rounded-[14px] border border-line p-4 transition-colors hover:border-primary/60"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="font-bold">
+                      <p className="flex items-center gap-1.5 font-bold">
                         {o.tableNumber ? `Table #${o.tableNumber}` : o.type === "TAKEAWAY" ? "Takeaway" : o.orderNumber}
+                        {o.type === "TAKEAWAY" && o.tableNumber && (
+                          <Badge tone="info">Takeaway</Badge>
+                        )}
                       </p>
                       <StatusBadge status={o.status} />
                     </div>
@@ -230,7 +233,17 @@ export default function DashboardPage() {
             { header: "Order", render: (o) => <span className="font-mono text-[13px]">{o.orderNumber}</span> },
             {
               header: "Table / Type",
-              render: (o) => (o.tableNumber ? `Table #${o.tableNumber}` : o.type === "TAKEAWAY" ? "Takeaway" : "—"),
+              render: (o) =>
+                o.tableNumber ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span>Table #{o.tableNumber}</span>
+                    {o.type === "TAKEAWAY" && <Badge tone="info">Takeaway</Badge>}
+                  </span>
+                ) : o.type === "TAKEAWAY" ? (
+                  "Takeaway"
+                ) : (
+                  "—"
+                ),
             },
             { header: "Status", render: (o) => <StatusBadge status={o.status} /> },
             { header: "Payment", render: (o) => <StatusBadge status={o.paymentStatus} /> },

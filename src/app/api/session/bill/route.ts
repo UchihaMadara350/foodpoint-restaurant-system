@@ -27,6 +27,7 @@ async function buildBillPreview(sessionId: string, offerCode?: string | null) {
   return {
     orders: orders.map((o) => ({
       orderNumber: o.orderNumber,
+      type: o.type,
       status: o.status,
       createdAt: o.createdAt,
       items: o.items.map((i) => ({

@@ -5,7 +5,7 @@ import { formatINR } from "@/lib/money";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PageHeader, DataTable } from "@/components/ui/Admin";
-import { StatusBadge } from "@/components/ui/Badge";
+import { StatusBadge, Badge } from "@/components/ui/Badge";
 import { Modal, ConfirmDialog } from "@/components/ui/Modal";
 import { SearchInput, SegmentedControl } from "@/components/ui/Controls";
 import { LoadingState, ErrorState, EmptyState } from "@/components/ui/States";
@@ -67,6 +67,7 @@ export default function OrdersPage() {
   const { data, loading, error, reload } = useAdminQuery<{ orders: AdminOrder[] }>(
     () => get(`/api/admin/orders?${query}`),
     [query],
+    { pollIntervalMs: 10000 },
   );
 
   async function transition(id: string, next: string) {
@@ -139,7 +140,10 @@ export default function OrdersPage() {
               header: "Table / Type",
               render: (o) =>
                 o.tableNumber ? (
-                  <span className="font-semibold">Table #{o.tableNumber}</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="font-semibold">Table #{o.tableNumber}</span>
+                    {o.type === "TAKEAWAY" && <Badge tone="info">Takeaway</Badge>}
+                  </span>
                 ) : (
                   <span className="text-muted">Takeaway</span>
                 ),
@@ -169,7 +173,15 @@ export default function OrdersPage() {
             <dl className="mb-4 grid grid-cols-2 gap-2 text-sm">
               <div className="rounded-[10px] bg-cream px-3 py-2">
                 <dt className="text-xs text-muted">Table / Type</dt>
-                <dd className="font-semibold">{selected.tableNumber ? `Table #${selected.tableNumber}` : "Takeaway"}</dd>
+                <dd className="font-semibold">
+                  {selected.tableNumber ? `Table #${selected.tableNumber}` : "Takeaway"}
+                  {selected.type === "TAKEAWAY" && selected.tableNumber && (
+                    <>
+                      {" "}
+                      <Badge tone="info">Takeaway</Badge>
+                    </>
+                  )}
+                </dd>
               </div>
               <div className="rounded-[10px] bg-cream px-3 py-2">
                 <dt className="text-xs text-muted">Customer</dt>

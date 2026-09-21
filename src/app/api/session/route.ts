@@ -37,6 +37,7 @@ export const GET = handle(async () => {
       orders: orders.map((o) => ({
         id: o.id,
         orderNumber: o.orderNumber,
+        type: o.type,
         status: o.status,
         totalPaise: o.totalPaise,
         createdAt: o.createdAt,

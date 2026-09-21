@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { StatusBadge } from "@/components/ui/Badge";
+import { StatusBadge, Badge } from "@/components/ui/Badge";
 import { LoadingState, ErrorState, EmptyState } from "@/components/ui/States";
 import { Modal } from "@/components/ui/Modal";
 import { formatINR } from "@/lib/money";
@@ -142,7 +142,10 @@ export default function SessionPage() {
             {session.orders.map((o) => (
               <Card key={o.id} className="p-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-bold">{o.orderNumber}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-bold">{o.orderNumber}</p>
+                    {o.type === "TAKEAWAY" && <Badge tone="info">Takeaway</Badge>}
+                  </div>
                   <StatusBadge status={o.status} />
                 </div>
                 <ul className="mt-2 flex flex-col gap-1">

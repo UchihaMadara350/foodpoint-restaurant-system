@@ -23,10 +23,16 @@ export const POST = handle(async (req: Request) => {
     where: { idempotencyKey: body.idempotencyKey },
     include: { items: { include: { addOns: true } } },
   });
-  if (existing) return ok({ order: serialize(existing), deduped: true });
+  if (existing)
+    return ok({
+      order: serialize(existing),
+      deduped: true,
+      attachedToSession: existing.type === "TAKEAWAY" && existing.tableSessionId != null,
+    });
 
   let tableSessionId: string | null = null;
   let tableId: string | null = null;
+  let attachedToSession = false;
   if (body.mode === "dinein") {
     const session = await getCustomerSession();
     if (!session) return err("No active table session. Please scan the table QR code.", 401);
@@ -35,6 +41,17 @@ export const POST = handle(async (req: Request) => {
     }
     tableSessionId = session.id;
     tableId = session.tableId;
+  } else {
+    // Takeaway ordered from the table: fold it into the table's single bill
+    // instead of creating a second, separate bill. The order keeps its
+    // TAKEAWAY type so both sides can label it. When the session is already
+    // past ACTIVE (bill requested), fall back to a standalone takeaway order.
+    const session = await getCustomerSession();
+    if (session && session.status === "ACTIVE") {
+      tableSessionId = session.id;
+      tableId = session.tableId;
+      attachedToSession = true;
+    }
   }
 
   // Server-side pricing — the client never decides what things cost.
@@ -47,10 +64,11 @@ export const POST = handle(async (req: Request) => {
   );
   const subtotal = priced.reduce((s, l) => s + l.lineTotalPaise, 0);
 
-  // Offers: takeaway applies now; dine-in applies at the final bill.
+  // Offers: standalone takeaway applies now; session orders (dine-in and
+  // table-attached takeaway) apply at the final bill.
   let discountPaise = 0;
   let offerId: string | null = null;
-  if (body.mode === "takeaway" && body.offerCode) {
+  if (body.mode === "takeaway" && !attachedToSession && body.offerCode) {
     const categoryIds = [
       ...new Set(
         (await db.menuItem.findMany({
@@ -114,7 +132,7 @@ export const POST = handle(async (req: Request) => {
     });
   }
 
-  return ok({ order: serialize(order), deduped: false }, 201);
+  return ok({ order: serialize(order), deduped: false, attachedToSession }, 201);
 });
 
 // Customer: list orders for the current table session.

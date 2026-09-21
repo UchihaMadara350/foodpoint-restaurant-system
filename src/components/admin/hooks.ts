@@ -7,7 +7,11 @@ import { ApiError } from "@/lib/api";
  * Fetch JSON from an admin API with loading / error / retry states.
  * Redirects to login when the session expired (401).
  */
-export function useAdminQuery<T>(fetcher: () => Promise<T>, deps: unknown[] = []) {
+export function useAdminQuery<T>(
+  fetcher: () => Promise<T>,
+  deps: unknown[] = [],
+  opts: { pollIntervalMs?: number } = {},
+) {
   const router = useRouter();
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
@@ -15,28 +19,56 @@ export function useAdminQuery<T>(fetcher: () => Promise<T>, deps: unknown[] = []
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
 
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const d = await fetcherRef.current();
-      setData(d);
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) {
-        router.replace(`/admin/login?next=${encodeURIComponent(window.location.pathname)}`);
-        return;
+  const fetchOnce = useCallback(
+    async (silent: boolean) => {
+      if (!silent) {
+        setLoading(true);
+        setError(null);
       }
-      setError(e instanceof Error ? e.message : "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router]);
+      try {
+        const d = await fetcherRef.current();
+        setData(d);
+        if (!silent) setError(null);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          router.replace(
+            `/admin/login?next=${encodeURIComponent(window.location.pathname)}`,
+          );
+          return;
+        }
+        // Silent polls keep the last good data instead of flashing an error.
+        if (!silent) {
+          setError(e instanceof Error ? e.message : "Something went wrong.");
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [router],
+  );
+
+  const reload = useCallback(() => fetchOnce(false), [fetchOnce]);
 
   useEffect(() => {
     void reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
+
+  // Optional live polling: refresh quietly on an interval and whenever the
+  // tab becomes visible again. Skipped while the tab is hidden.
+  useEffect(() => {
+    if (!opts.pollIntervalMs) return;
+    const tick = () => {
+      if (!document.hidden) void fetchOnce(true);
+    };
+    const id = setInterval(tick, opts.pollIntervalMs);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opts.pollIntervalMs, fetchOnce]);
 
   return { data, loading, error, reload, setData };
 }

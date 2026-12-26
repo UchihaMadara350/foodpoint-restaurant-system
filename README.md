@@ -1,4 +1,4 @@
-# FoodPoint
+# FoodPoint — QR Code Restaurant Ordering & Management System
 
 A production-oriented restaurant ordering and management web app. Customers order from their table by scanning a QR code (or order takeaway); a single admin runs the whole floor — tables, menu, orders, payments, reservations, offers, and analytics.
 
@@ -70,3 +70,11 @@ Never commit `.env`. Set all secrets above as environment variables.
 - Money is stored and calculated in **integer paise**
 - Orders and payments are **idempotent** (safe to retry); Razorpay callbacks are signature-verified server-side
 - A table stays occupied until the bill is fully settled or the admin explicitly clears it; history is never deleted
+
+## Author
+
+Built by [Rishi Bapna](https://my-portfolio-nine-eta-65.vercel.app).
+
+---
+
+⭐ **Star this repo if it helped you** — it helps others find free, private, no-signup tools.

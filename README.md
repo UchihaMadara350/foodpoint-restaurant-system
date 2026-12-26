@@ -1,5 +1,7 @@
 # FoodPoint — QR Code Restaurant Ordering & Management System
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A production-oriented restaurant ordering and management web app. Customers order from their table by scanning a QR code (or order takeaway); a single admin runs the whole floor — tables, menu, orders, payments, reservations, offers, and analytics.
 
 **Two experiences, nothing else:** Customer and one Admin. No kitchen/staff roles, no multi-restaurant complexity.
@@ -78,3 +80,7 @@ Built by [Rishi Bapna](https://my-portfolio-nine-eta-65.vercel.app).
 ---
 
 ⭐ **Star this repo if it helped you** — it helps others find free, private, no-signup tools.
+
+## License
+
+MIT © 2026 Rishi Bapna — see [LICENSE](LICENSE).
